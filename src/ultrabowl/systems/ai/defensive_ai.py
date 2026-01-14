@@ -116,7 +116,7 @@ class DefensiveAI:
         dy = predict_y - defender.y
         dist = max(1, (dx**2 + dy**2) ** 0.5)
 
-        defender.move(dx / dist * 0.85, dy / dist * 0.85)
+        defender.move(dx / dist * 0.6, dy / dist * 0.6)
 
         # Attempt dive tackle when close
         if dist < self.dive_range and defender.dive_cooldown <= 0:
@@ -142,7 +142,7 @@ class DefensiveAI:
         # Add some randomness to rush angle to simulate moves
         angle_offset = (random.random() - 0.5) * 0.2
 
-        defender.move((dx / dist + angle_offset) * 0.8, dy / dist * 0.8)
+        defender.move((dx / dist + angle_offset) * 0.55, dy / dist * 0.55)
 
     def _coverage_behavior(
         self,
@@ -167,7 +167,7 @@ class DefensiveAI:
             dist = max(1, (dx**2 + dy**2) ** 0.5)
 
             # Move faster if ball is in air
-            speed_mult = 1.2 if ball_in_air else 0.9
+            speed_mult = 0.7 if ball_in_air else 0.5
 
             if dist > 15:
                 defender.move(dx / dist * speed_mult, dy / dist * speed_mult)
@@ -182,10 +182,10 @@ class DefensiveAI:
 
             # Only move if far from zone center
             if dist > 40:
-                defender.move(dx / dist * 0.6, dy / dist * 0.6)
+                defender.move(dx / dist * 0.4, dy / dist * 0.4)
             else:
                 # Small random movement within zone
                 defender.move(
-                    (random.random() - 0.5) * 0.3,
-                    (random.random() - 0.5) * 0.3
+                    (random.random() - 0.5) * 0.2,
+                    (random.random() - 0.5) * 0.2
                 )

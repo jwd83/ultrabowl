@@ -15,7 +15,7 @@ class Ball:
         self.y = 0.0
         self.target_x = 0.0
         self.target_y = 0.0
-        self.speed = 380.0  # pixels per second
+        self.speed = 220.0  # pixels per second
         self.in_flight = False
         self.arrived = False
         self.flight_time = 0.0

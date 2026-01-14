@@ -468,10 +468,10 @@ class GameplayScene(Scene):
         # Only move if rusher is within blocking range but not too close
         if dist > 30 and dist < 120:
             # Move toward rusher at moderate speed
-            blocker.move(dx / dist * 0.7, dy / dist * 0.7)
+            blocker.move(dx / dist * 0.5, dy / dist * 0.5)
         elif dist <= 30:
             # In contact - stay engaged, slight movement to mirror rusher
-            blocker.move(dx / dist * 0.3, dy / dist * 0.3)
+            blocker.move(dx / dist * 0.2, dy / dist * 0.2)
 
     def draw(self, surface: pygame.Surface) -> None:
         gs = self.scene_manager.game_state
