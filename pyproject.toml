@@ -3,7 +3,7 @@ name = "ultrabowl"
 version = "0.1.0"
 description = "A Tecmo Bowl-style football game built with Pygame CE"
 readme = "README.md"
-requires-python = ">=3.14"
+requires-python = ">=3.13"
 dependencies = [
     "pygame-ce>=2.5.6",
 ]
