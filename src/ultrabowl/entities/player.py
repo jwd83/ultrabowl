@@ -38,6 +38,7 @@ class PlayerState(Enum):
     SPINNING = auto()
     JUKING = auto()
     TACKLED = auto()
+    WRESTLING = auto()
 
 
 @dataclass
@@ -159,7 +160,7 @@ class Player(pygame.sprite.Sprite):
 
     def move(self, dx: float, dy: float) -> None:
         """Apply acceleration in direction."""
-        if self.is_diving or self.state == PlayerState.TACKLED:
+        if self.is_diving or self.state in (PlayerState.TACKLED, PlayerState.WRESTLING):
             return
         self.vx += dx * self.acceleration
         self.vy += dy * self.acceleration

@@ -20,6 +20,8 @@ class Engagement:
     defense_players: Set[Player] = field(default_factory=set)
     center_x: float = 0.0
     center_y: float = 0.0
+    wrestling_timer: float = 0.0
+    is_wrestling: bool = False
 
 
 class PhysicsSystem:
@@ -27,6 +29,8 @@ class PhysicsSystem:
 
     ENGAGEMENT_DISTANCE = 35  # Distance to be considered engaged
     ENGAGEMENT_EVAL_INTERVAL = 0.33  # Seconds between battle evaluations
+    WRESTLING_MIN_TIME = 0.5  # Minimum wrestling duration
+    WRESTLING_MAX_TIME = 2.0  # Maximum wrestling duration
 
     def __init__(self):
         self.tackle_distance = TACKLE_DISTANCE
@@ -35,6 +39,8 @@ class PhysicsSystem:
         self.engagements: List[Engagement] = []
         # Track which players are currently engaged
         self.engaged_players: Set[Player] = set()
+        # Track active wrestling engagements separately
+        self.active_wrestling: Dict[int, Engagement] = {}
 
     def update(self, players: List[Player], dt: float) -> None:
         """Update all player physics and clamp to field boundaries."""
@@ -57,8 +63,14 @@ class PhysicsSystem:
         """Process all player engagements/battles."""
         self.engagement_timer += dt
 
+        # Update active wrestling timers first
+        self._update_wrestling(dt)
+
         # Find all current engagements
         self._find_engagements(offense, defense, ball_carrier)
+
+        # Start wrestling for new engagements
+        self._start_wrestling_for_new_engagements()
 
         # Apply engagement physics (stop players from moving through each other)
         self._apply_engagement_physics(dt)
@@ -140,6 +152,62 @@ class PhysicsSystem:
         for eng in self.engagements:
             self.engaged_players.update(eng.offense_players)
             self.engaged_players.update(eng.defense_players)
+
+    def _update_wrestling(self, dt: float) -> None:
+        """Update wrestling timers and release players when done."""
+        finished_ids = []
+        for eng_id, eng in self.active_wrestling.items():
+            eng.wrestling_timer -= dt
+            if eng.wrestling_timer <= 0:
+                # Wrestling finished - release players
+                for player in eng.offense_players:
+                    if player.state == PlayerState.WRESTLING:
+                        player.state = PlayerState.IDLE
+                for player in eng.defense_players:
+                    if player.state == PlayerState.WRESTLING:
+                        player.state = PlayerState.IDLE
+                eng.is_wrestling = False
+                finished_ids.append(eng_id)
+
+        for eng_id in finished_ids:
+            del self.active_wrestling[eng_id]
+
+    def _start_wrestling_for_new_engagements(self) -> None:
+        """Start wrestling for newly collided players."""
+        for eng in self.engagements:
+            if eng.is_wrestling:
+                continue
+
+            # Check if any players in this engagement are already wrestling
+            already_wrestling = False
+            for player in eng.offense_players | eng.defense_players:
+                if player.state == PlayerState.WRESTLING:
+                    already_wrestling = True
+                    break
+
+            if already_wrestling:
+                continue
+
+            # Start new wrestling engagement
+            eng.is_wrestling = True
+            eng.wrestling_timer = random.uniform(
+                self.WRESTLING_MIN_TIME,
+                self.WRESTLING_MAX_TIME
+            )
+
+            # Set all players to wrestling state and stop them
+            for player in eng.offense_players:
+                player.state = PlayerState.WRESTLING
+                player.vx = 0
+                player.vy = 0
+            for player in eng.defense_players:
+                player.state = PlayerState.WRESTLING
+                player.vx = 0
+                player.vy = 0
+
+            # Track this wrestling engagement
+            eng_id = id(eng)
+            self.active_wrestling[eng_id] = eng
 
     def _apply_engagement_physics(self, dt: float) -> None:
         """Stop engaged players from moving through each other."""
@@ -240,7 +308,7 @@ class PhysicsSystem:
             return False, None
 
         for defender in defenders:
-            if defender.state == PlayerState.TACKLED:
+            if defender.state in (PlayerState.TACKLED, PlayerState.WRESTLING):
                 continue
             # Engaged defenders can't tackle
             if self.is_engaged(defender):
