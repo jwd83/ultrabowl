@@ -37,7 +37,7 @@ PLAYER_HEAD_RADIUS = 8
 QUARTER_LENGTH = 180  # 3 minutes per quarter (arcade style)
 PLAY_CLOCK = 40
 TACKLE_DISTANCE = 25
-CATCH_RADIUS = 20
+CATCH_RADIUS = 40
 
 # Cooldowns (in seconds)
 DIVE_COOLDOWN = 1.0
